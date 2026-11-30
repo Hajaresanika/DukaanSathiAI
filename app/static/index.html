@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DukaanSathi AI</title>
+<style>
+:root{--bg:#f5f7fb;--ink:#14213d;--muted:#68758b;--brand:#3157d5;--brand2:#142f85;--line:#e4e9f2;--green:#12805c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(115deg,#132a72,#3157d5);color:#fff;padding:24px max(20px,calc((100vw - 1120px)/2));display:flex;justify-content:space-between;align-items:center;gap:15px}
+.brand{font-size:22px;font-weight:800;letter-spacing:-.5px}.tag{font-size:12px;opacity:.8;margin-top:4px}.pill{border:1px solid #ffffff55;border-radius:20px;padding:8px 12px;font-size:12px}
+main{max-width:1120px;margin:28px auto;padding:0 18px}.hero{margin-bottom:22px}.hero h1{font-size:30px;margin:0 0 8px}.hero p{color:var(--muted);margin:0;line-height:1.5}
+.layout{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 6px 24px #14213d08}.card h2{font-size:18px;margin:0 0 6px}.sub{font-size:13px;color:var(--muted);margin:0 0 18px}
+.voicebox{background:#f7f8ff;border:1px solid #e1e6ff;border-radius:16px;padding:18px;text-align:center}
+.mic{width:76px;height:76px;border:0;border-radius:50%;background:var(--brand);color:#fff;font-size:28px;cursor:pointer;box-shadow:0 8px 18px #3157d544}.mic.listening{background:#d33b56;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px #d33b5620}}
+.voicehint{font-size:13px;color:var(--muted);margin:12px 0}
+select,input{border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;background:#fff;color:var(--ink)}
+.controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.transcript{width:100%;min-height:84px;resize:vertical;margin-top:14px;line-height:1.45}
+.btn{border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer}.primary{background:var(--brand);color:#fff}.secondary{background:#eef2ff;color:var(--brand2)}.green{background:var(--green);color:#fff}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row input{flex:1;min-width:150px}.muted{color:var(--muted);font-size:12px}
+.preview{margin-top:18px}.item{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);gap:12px;font-size:14px}.total{display:flex;justify-content:space-between;font-size:20px;font-weight:800;padding:16px 0}
+.order{border:1px solid var(--line);border-radius:13px;padding:13px;margin-top:10px}.orderhead{display:flex;justify-content:space-between;gap:10px;font-weight:700}.status{color:var(--green);font-size:11px;background:#e8f7f0;border-radius:20px;padding:4px 8px}.receipt{display:none;border:1px dashed #9ba8bc;border-radius:12px;padding:16px;margin-top:15px;background:#fff}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}header{padding:18px}.hero h1{font-size:25px}}
+@media print{header,.hero,.layout,.no-print,footer{display:none!important}body{background:white}.receipt{display:block!important;border:0}}
+</style></head>
+<body>
+<header><div><div class="brand">🛍️ DukaanSathi AI</div><div class="tag">Your shop. Your language. Your voice.</div></div><div class="pill">VOICE-FIRST • BUILT FOR BHARAT</div></header>
+<main>
+<section class="hero"><h1>Namaste, Shopkeeper 👋</h1><p>Create a customer order by speaking. Review the items, confirm, and generate a simple receipt.</p></section>
+<div class="layout">
+<section class="card">
+<h2>🎙️ Create an order by voice</h2><p class="sub">Choose your language, tap the mic and speak naturally.</p>
+<div class="voicebox">
+<select id="language" aria-label="Speech language"><option value="hi-IN">हिन्दी · Hindi</option><option value="mr-IN">मराठी · Marathi</option><option value="en-IN">English (India)</option></select>
+<div style="margin:18px"><button id="mic" class="mic" title="Start voice input">🎙️</button></div>
+<div id="voiceStatus" class="voicehint">Tap the microphone and say an order.</div>
+<div class="muted">Example: “2 kilo chawal at 60 rupees per kilo and 1 litre oil at 150 rupees per litre”</div>
+</div>
+<textarea id="transcript" class="transcript" placeholder="Your spoken words will appear here. You can also type to test the prototype."></textarea>
+<div class="row" style="margin-top:12px"><input id="customer" placeholder="Customer name (optional)" value="Walk-in customer"><button id="preview" class="btn secondary">Preview order</button></div>
+<div id="error" class="muted" style="color:#c02d48;margin-top:10px"></div>
+<div id="previewBox" class="preview" style="display:none"><h2>Review before confirming</h2><div id="items"></div><div class="total"><span>Total</span><span id="total">₹0</span></div><button id="confirm" class="btn green" style="width:100%">Confirm order & create receipt</button></div>
+<div id="receipt" class="receipt"></div>
+</section>
+<section class="card">
+<h2>📋 Recent orders</h2><p class="sub">Orders saved on this demo server.</p><div id="orders"><div class="muted">Loading orders…</div></div>
+<div style="margin-top:20px;padding:14px;background:#f7f8fb;border-radius:12px"><strong style="font-size:13px">Demo product catalogue</strong><p class="muted" style="line-height:1.7;margin-bottom:0">Rice ₹60/kg · Wheat ₹45/kg · Sugar ₹44/kg · Oil ₹150/litre · Milk ₹30/litre · Tea ₹120/pack · Soap ₹35/pc · Dal ₹110/kg</p></div>
+</section>
+</div>
+</main><footer>DukaanSathi AI · Prototype demo · Speech recognition availability depends on your browser and internet connection.</footer>
+<script>
+const $=id=>document.getElementById(id);
+let parsed=null, recognition=null;
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SpeechRecognition){
+ recognition=new SpeechRecognition(); recognition.continuous=false; recognition.interimResults=true;
+ recognition.onresult=e=>{let t="";for(let i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript;$("transcript").value=t;};
+ recognition.onend=()=>{$("mic").classList.remove("listening");$("voiceStatus").textContent="Voice capture ended. Review your words, then preview the order.";};
+ recognition.onerror=e=>{$("mic").classList.remove("listening");$("voiceStatus").textContent="Microphone issue: "+e.error+". You can retry or type a test phrase.";};
+}else{$("voiceStatus").textContent="Speech recognition is not supported in this browser. Open in Chrome or use the text field for the demo fallback.";}
+$("mic").onclick=()=>{if(!recognition){$("error").textContent="Use Google Chrome for the live voice demo.";return;}recognition.lang=$("language").value;recognition.start();$("mic").classList.add("listening");$("voiceStatus").textContent="Listening… speak your order now.";};
+async function api(url,body){let r=await fetch(url,{method:body?"POST":"GET",headers:{"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});let d=await r.json();if(!r.ok)throw new Error(d.detail||"Request failed");return d;}
+$("preview").onclick=async()=>{try{$("error").textContent="";parsed=await api("/api/parse",{transcript:$("transcript").value});$("items").innerHTML=parsed.items.map(x=>`<div class="item"><span>${x.name}<br><small class="muted">${x.quantity} ${x.unit} × ₹${x.unit_price}</small></span><strong>₹${x.total.toFixed(2)}</strong></div>`).join("");$("total").textContent="₹"+parsed.total.toFixed(2);$("previewBox").style.display="block";$("receipt").style.display="none";}catch(e){$("error").textContent=e.message;$("previewBox").style.display="none";}};
+$("confirm").onclick=async()=>{try{let order=await api("/api/orders",{transcript:$("transcript").value,customer:$("customer").value});$("receipt").innerHTML=`<div style="text-align:center"><strong>DUKAANSATHI AI</strong><div class="muted">Digital order receipt</div><h2>${order.id}</h2></div><p>Customer: ${order.customer}<br>Date: ${order.created_at}</p>${order.items.map(x=>`<div class="item"><span>${x.name} · ${x.quantity} ${x.unit}</span><strong>₹${x.total.toFixed(2)}</strong></div>`).join("")}<div class="total"><span>Grand total</span><span>₹${order.total.toFixed(2)}</span></div><div class="muted" style="text-align:center">Thank you for shopping local ❤️</div><button class="btn secondary no-print" onclick="window.print()" style="width:100%;margin-top:12px">Print / Save receipt</button>`;$("receipt").style.display="block";$("previewBox").style.display="none";loadOrders();}catch(e){$("error").textContent=e.message;}};
+async function loadOrders(){try{let orders=await api("/api/orders");$("orders").innerHTML=orders.length?orders.slice(0,8).map(o=>`<div class="order"><div class="orderhead"><span>${o.id}</span><span class="status">${o.status}</span></div><div class="muted">${o.customer} · ${o.created_at}</div><div style="display:flex;justify-content:space-between;margin-top:8px"><span class="muted">${o.items.length} item(s)</span><strong>₹${o.total.toFixed(2)}</strong></div></div>`).join(""):'<div class="muted">No orders yet. Create your first order by voice.</div>';}catch(e){$("orders").textContent="Could not load orders."}}
+loadOrders();
+</script></body></html>

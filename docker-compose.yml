@@ -1,0 +1,12 @@
+services:
+  dukaan-sathi:
+    build: .
+    container_name: dukaan-sathi-ai
+    ports:
+      - "8000:8000"
+    volumes:
+      - dukaan_data:/data
+    restart: unless-stopped
+
+volumes:
+  dukaan_data:

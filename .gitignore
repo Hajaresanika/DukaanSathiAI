@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite*
+backups/
+*.backup
+*.pre_sqlite_backup
+.DS_Store
